@@ -171,6 +171,10 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  .touch33:not(.overview) #menu .foot{left:calc(var(--tl) + var(--nav) + 12px);justify-content:flex-end}
  .touch33:not(.overview) #menu .picker{left:62%;bottom:calc(var(--tb) + var(--edge) + 9px)}
 }
+@media(orientation:landscape) and (max-width:950px) and (max-height:430px){
+ .touch33 #menu{--tu:clamp(28px,(100dvh - var(--tt) - var(--tb) - 5 * var(--tg) - 14vmin)/6,56px)}
+ .touch33:not(.overview) #menu h1{width:min(27vmin,100%);margin-bottom:1vmin}
+}
 @media(max-aspect-ratio:11/10){
  .touch33 #menu{
   --nav:min(92vw,560px);--tu:clamp(41px,7dvh,60px);
