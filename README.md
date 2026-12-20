@@ -66,7 +66,7 @@ npm start
 
 `setup` replaces local dependencies using the lockfile with install scripts disabled, builds the game and Motion Lab, then verifies the output. For later edits, run `npm run build` and refresh the browser.
 
-Open [the game](http://127.0.0.1:4173/) or [Motion Lab](http://127.0.0.1:4173/lab). To play offline, open `dist/Aegis-Vansh-Edition.html` directly. It embeds the game code, audio, fonts, textures and meshes. The second file, `dist/Motion Lab.html`, lets you step through suit animations frame by frame.
+Open the [home page](http://127.0.0.1:4173/), [game](http://127.0.0.1:4173/play) or [Motion Lab](http://127.0.0.1:4173/lab). The home page includes search and social-sharing metadata; the game remains available directly at `/play`. To play offline, open `dist/Aegis-Vansh-Edition.html` directly. It embeds the game code, audio, fonts, textures and meshes. The second file, `dist/Motion Lab.html`, lets you step through suit animations frame by frame.
 
 | Input | Action |
 |---|---|
