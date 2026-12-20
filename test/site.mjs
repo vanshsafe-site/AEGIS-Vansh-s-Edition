@@ -28,6 +28,6 @@ for (const asset of ['favicon.svg', 'banner.svg', 'og-image.jpg', 'robots.txt', 
 assert(robots.includes('Sitemap: https://aegisvansh.vercel.app/sitemap.xml'))
 assert(sitemap.includes('<loc>https://aegisvansh.vercel.app/</loc>'))
 assert(sitemap.includes('<loc>https://aegisvansh.vercel.app/play</loc>'))
-assert(vercel.buildCommand.includes('dist/index.html public/index.html'))
-assert(vercel.buildCommand.includes('dist/Aegis-Vansh-Edition.html public/play.html'))
+assert(vercel.buildCommand.length <= 256, 'Vercel buildCommand exceeds 256 characters')
+assert(vercel.buildCommand.includes('node scripts/deploy.mjs'))
 console.log('Home page, game metadata and SEO assets verified')
