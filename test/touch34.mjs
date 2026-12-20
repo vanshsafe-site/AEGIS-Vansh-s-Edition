@@ -45,7 +45,10 @@ try{
    const s=await check(name)
    assert.deepEqual(s.keys,[],name+' held keys')
    assert.equal(Math.abs(s.forward)+Math.abs(s.side),0,name+' analog')
-   assert.equal(await page.locator('#touch33 .held,#stick33:not([hidden])').count(),0,name+' held controls')
+   assert.equal(await page.locator('#touch33 .held').count(),0,name+' held controls')
+   const stickVisible=await page.locator('#stick33:not([hidden])').count()
+   const landscape=await page.evaluate(()=>innerWidth>innerHeight)
+   assert.equal(stickVisible,s.enabled&&s.mode==='play'&&landscape&&!s.riding,name+' landscape stick')
  }
  const control=action=>'#touch33 [data-touch="'+action+'"]:visible'
  const tap=async selector=>{

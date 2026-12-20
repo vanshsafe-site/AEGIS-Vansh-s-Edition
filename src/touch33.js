@@ -44,7 +44,7 @@ function interface33(){
  const panel=document.createElement('section')
  panel.id='touch33'
  panel.setAttribute('aria-label','Touch controls')
- panel.innerHTML='<div id="stick33" hidden><i></i></div>'+button(['Pause','Pause'])+
+ panel.innerHTML='<div id="stick33" role="img" aria-label="Movement stick" hidden><i></i><span>Move</span></div>'+button(['Pause','Pause'])+
    Object.entries(banks).map(([name,list])=>'<div data-bank="'+name+'">'+list.map(button).join('')+'</div>').join('')
  document.body.append(panel)
  return panel
@@ -79,12 +79,24 @@ function touchHelp(enabled){
 export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
  const body=document.body, panel=interface33(),stick=panel.querySelector('#stick33')
  const pointers=new Map(),held=new Map(),hardware=new Set()
+ const landscape=matchMedia('(orientation: landscape)')
  let side=0,forward=0,enabled=false,stickPointer=null
+ function syncConsole(){
+   const consoleMode=enabled&&landscape.matches
+   body.classList.toggle('console33',consoleMode)
+   const visible=consoleMode&&mode()==='play'&&!riding()&&!dead()
+   if(!visible&&stickPointer){clear();return}
+   if(!stickPointer){
+     stick.hidden=!visible
+     stick.style.removeProperty('left');stick.style.removeProperty('top')
+   }
+ }
  function enable(value){
    if(enabled===value)return
    enabled=value
    body.classList.toggle('touch33',value)
    if(!value)clear()
+   syncConsole()
  }
  // On-screen controls are for phones and tablets only. Laptops and desktops
  // with a touchscreen keep the keyboard and mouse layout.
@@ -130,13 +142,15 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    const p=pointers.get(id)
    if(!p)return
    pointers.delete(id)
-   if(p===stickPointer){stickPointer=null;side=forward=0;stick.hidden=true}
+   if(p===stickPointer){stickPointer=null;side=forward=0}
    for(const code of p.codes)key(p,code,false)
    if(p.button&&![...pointers.values()].some(other=>other.button===p.button))p.button.classList.remove('held')
+   syncConsole()
  }
  function clear(){
    for(const id of pointers.keys())release(id)
    bank('main')
+   syncConsole()
  }
  function moveStick(p,dx,dy){
    const d=Math.hypot(dx,dy),reach=Math.min(1,d/p.radius)
@@ -203,8 +217,10 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
  for(const name of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(name,e=>release(e.pointerId),true)
  window.addEventListener('keydown',e=>{if(e.isTrusted)hardware.add(e.code)},true)
  window.addEventListener('keyup',e=>{if(e.isTrusted)hardware.delete(e.code)},true)
- window.addEventListener('resize',clear)
- window.addEventListener('orientationchange',clear)
+ window.addEventListener('resize',()=>{clear();syncConsole()})
+ window.addEventListener('orientationchange',()=>{clear();syncConsole()})
+ landscape.addEventListener('change',()=>{clear();syncConsole()})
+ new MutationObserver(syncConsole).observe(body,{attributes:true,attributeFilter:['class','data-mode']})
  window.addEventListener('blur',()=>{hardware.clear();clear()})
  document.addEventListener('visibilitychange',()=>{if(document.hidden){hardware.clear();clear()}})
  // Prevent touch-generated mouse fallback from firing a second shot or turning the view.

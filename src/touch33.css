@@ -59,9 +59,33 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  display:block;width:42%;aspect-ratio:1;border-radius:50%;border:2px solid #e6fbffde;
  background:radial-gradient(circle,#86ddffd0,#368ebaad);box-shadow:0 0 18px #76dafa64;will-change:transform
 }
+#stick33 span{position:absolute;bottom:9%;font:600 8px/1 Type,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#d4f5ffb8}
 #stick33.boost{border-color:var(--gold);box-shadow:0 0 14px #ffb44777}
 #stick33.boost i{background:var(--gold);border-color:#fff1bb}
 #stick33.boost:before{border-color:var(--gold)}
+
+/* Landscape play gets a persistent thumbstick and a console-style face-button cluster. */
+.console33 #stick33{
+ left:clamp(72px,14vw,132px);top:64%;opacity:.82
+}
+.console33 #touch33 [data-bank="main"]{
+ grid-template-columns:repeat(5,var(--ts));
+ grid-template-areas:"moves . boost . skills" "guard laser strike lift ." ". . fire . lower"
+}
+.console33 #touch33 [data-bank="main"] [data-touch="@moves"]{grid-area:moves}
+.console33 #touch33 [data-bank="main"] [data-touch="@skills"]{grid-area:skills}
+.console33 #touch33 [data-bank="main"] [data-touch="ShiftLeft"]{grid-area:boost}
+.console33 #touch33 [data-bank="main"] [data-touch="KeyK"]{grid-area:guard}
+.console33 #touch33 [data-bank="main"] [data-touch="Laser"]{grid-area:laser}
+.console33 #touch33 [data-bank="main"] [data-touch="KeyJ"]{grid-area:strike}
+.console33 #touch33 [data-bank="main"] [data-touch="Space"]{grid-area:lift}
+.console33 #touch33 [data-bank="main"] [data-touch="Fire"]{grid-area:fire}
+.console33 #touch33 [data-bank="main"] [data-touch="KeyC"]{grid-area:lower}
+.console33 #touch33 [data-bank="main"] button{border-radius:50%}
+.console33 #touch33 [data-bank="main"] :is([data-touch="Fire"],[data-touch="Laser"]){
+ border-color:#ffdb91ba;background:linear-gradient(145deg,#704b26e8,#2c1e19e8)
+}
+.console33 #touch33 [data-bank="main"] :is([data-touch="@moves"],[data-touch="@skills"]){border-radius:30%}
 
 /* Leave the stock equipment ribbon in the DOM for live cooldown values. */
 .touch33 #hud :is(.equip,#hints),.touch33 #ride kbd,.touch33 #menu kbd{display:none!important}
