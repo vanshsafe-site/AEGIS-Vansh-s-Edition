@@ -1,0 +1,6 @@
+{
+  "installCommand": "npm ci --ignore-scripts --include=dev --no-audit --no-fund",
+  "buildCommand": "node scripts/build.mjs && mkdir -p public && cp dist/Aegis-Vansh-Edition.html public/index.html && cp \"dist/Motion Lab.html\" public/lab.html",
+  "outputDirectory": "public",
+  "cleanUrls": true
+}
