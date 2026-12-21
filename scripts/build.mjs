@@ -32,6 +32,7 @@ if(!test){
   ['site/sw.js','dist/sw.js'],
   ['site/robots.txt','dist/robots.txt'],
   ['site/sitemap.xml','dist/sitemap.xml'],
+  ['site/googlea15bb2e786869302.html','dist/googlea15bb2e786869302.html'],
   ['docs/media/banner.svg','dist/banner.svg'],
   ['docs/media/hangar.jpg','dist/og-image.jpg']
  ]) copyFileSync(source,destination)
