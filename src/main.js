@@ -40,6 +40,8 @@ const up=new V(0,1,0),down=new V(0,-1,0)
 const canvas=by('game')
 import {suits} from './suits.js'
 import {pilotActions} from './pilot-actions.js'
+import {installPwa} from './pwa.js'
+installPwa()
 async function launch(){
  const model=readOptions()
  const [view]=await Promise.all([makeView(canvas,model.video),prepare19()])

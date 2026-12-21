@@ -11,6 +11,9 @@ const pages = new Map([
 const assets = new Map([
   ['/home.css', 'text/css; charset=utf-8'],
   ['/favicon.svg', 'image/svg+xml'],
+  ['/app-icon.svg', 'image/svg+xml'],
+  ['/manifest.webmanifest', 'application/manifest+json; charset=utf-8'],
+  ['/sw.js', 'text/javascript; charset=utf-8'],
   ['/robots.txt', 'text/plain; charset=utf-8'],
   ['/sitemap.xml', 'application/xml; charset=utf-8'],
   ['/banner.svg', 'image/svg+xml'],

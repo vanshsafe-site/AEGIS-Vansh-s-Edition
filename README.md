@@ -48,6 +48,7 @@ Press **H** in the hangar for controls and flight tricks.
 
 - **Touch controls for phones and tablets only.** The on-screen stick, buttons and skill banks appear on touch-first devices. Laptops and desktops, including touchscreen laptops, keep keyboard and mouse.
 - **Landscape and fullscreen on mobile.** Starting any mode requests fullscreen and locks landscape. Portrait shows a rotate prompt, and leaving fullscreen mid-game pauses it until you tap to return. iPhone Safari has no fullscreen API for web pages, so there only the landscape prompt applies. Use Add to Home Screen for a fullscreen launch.
+- **Installable web app.** Choose the install icon in the game menu to add Aegis to a phone, tablet or desktop. Browsers with native installation show their install prompt; Safari and other browsers without one show device-specific instructions. The service worker keeps the game available for offline revisits after its first online launch as an installed app.
 - **Manual resolution.** Settings → Graphics → Resolution: Auto, 480p up to 2160p, or a custom height from 240 to 4320. Width follows your screen aspect ratio. The current internal size is shown next to the quality presets.
 - **Background music.** The Iron Man 3 theme loops once you tap or press a key. Settings → Audio has a Music slider, and Mute all and the M key silence it. See the music note in [CREDITS.md](CREDITS.md).
 - **Cleaner links.** Links to the original hosted site and project pages are gone. The credit links that the license requires stay in the in-game Credits and below.

@@ -5,6 +5,8 @@ const home = read('dist/index.html', 'utf8')
 const game = read('dist/Aegis-Vansh-Edition.html', 'utf8')
 const robots = read('dist/robots.txt', 'utf8')
 const sitemap = read('dist/sitemap.xml', 'utf8')
+const manifest = JSON.parse(read('dist/manifest.webmanifest', 'utf8'))
+const serviceWorker = read('dist/sw.js', 'utf8')
 const vercel = JSON.parse(read('vercel.json', 'utf8'))
 
 for (const value of [
@@ -21,8 +23,15 @@ for (const value of [
 ]) assert(home.includes(value), 'Home page is missing ' + value)
 
 assert(game.includes('rel="canonical" href="https://aegisvansh.vercel.app/play"'))
+assert(game.includes('id="installApp"'), 'Game is missing its install control')
+assert(game.includes('id="installHelp"'), 'Game is missing install instructions')
+assert(game.includes('rel="manifest" href="./manifest.webmanifest"'))
+assert.equal(manifest.start_url, '/play')
+assert.equal(manifest.display, 'standalone')
+assert(manifest.icons.some(icon => icon.src === '/app-icon.svg'))
+assert(serviceWorker.includes("request.mode === 'navigate'"))
 assert(home.includes('href="/home.css"') && existsSync('dist/home.css'))
-for (const asset of ['favicon.svg', 'banner.svg', 'og-image.jpg', 'robots.txt', 'sitemap.xml']) {
+for (const asset of ['favicon.svg', 'app-icon.svg', 'manifest.webmanifest', 'sw.js', 'banner.svg', 'og-image.jpg', 'robots.txt', 'sitemap.xml']) {
   assert(existsSync('dist/' + asset), 'Missing deployed site asset ' + asset)
 }
 assert(robots.includes('Sitemap: https://aegisvansh.vercel.app/sitemap.xml'))

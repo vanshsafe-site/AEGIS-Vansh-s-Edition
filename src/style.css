@@ -32,6 +32,12 @@ header button,.foot button{pointer-events:auto}
 @media(max-width:600px){#lightMode{width:31px}.tools{gap:4px}#gallery span{display:none}}
 .tools button:is(:hover,:focus-visible),.picker button:is(:hover,:focus-visible),#dismiss:hover{color:#fff;background-color:#3c5269e3;border-color:#b9daefb8;box-shadow:0 0 20px #81c5ff2c,inset 0 0 15px #e1f3ff16}
 .tools button:active,.picker button:active,#dismiss:active{box-shadow:inset 0 1px 5px #0008;background-color:#101d2dd9}
+#installHelp{width:min(440px,calc(100vw - 32px));margin:auto;padding:clamp(22px,5vw,36px);color:#f5fbff;background:#0a1725;border:1px solid #89e8ff55;border-radius:12px;box-shadow:0 20px 70px #000a}
+#installHelp::backdrop{background:#030916bd;backdrop-filter:blur(8px)}
+#installHelp h2{margin:0 0 18px;font-size:clamp(26px,6vw,36px);letter-spacing:.04em}
+#installHelp p{margin:0 0 14px;color:#d4e2ef;line-height:1.55}
+#installHelp #installSteps{color:#89e8ff}
+#installClose{margin-top:8px;padding:10px 18px;color:#081320;background:#89e8ff;border-radius:5px}
 #gallery{width:auto;padding:0 13px;gap:12px;font-size:clamp(10px,.78vw,14px)}
 
 .foot button{gap:12px;padding:7px 0;color:#d4dde9;letter-spacing:.13em}

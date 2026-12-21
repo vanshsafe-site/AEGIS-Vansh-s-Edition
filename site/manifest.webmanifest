@@ -1,0 +1,21 @@
+{
+  "id": "/play",
+  "name": "Aegis - Vansh's Edition",
+  "short_name": "Aegis",
+  "description": "Fly through a destructible city in Aegis - Vansh's Edition.",
+  "start_url": "/play",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04080e",
+  "theme_color": "#050b14",
+  "categories": ["games"],
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

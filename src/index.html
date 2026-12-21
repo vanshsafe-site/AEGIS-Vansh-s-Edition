@@ -4,7 +4,10 @@
 <meta name="description" content="Fly through a destructible city, customize your armor and defend the skyline in Aegis - Vansh's Edition, a free 3D browser flight game.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://aegisvansh.vercel.app/play">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="./app-icon.svg">
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Aegis">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Aegis - Vansh's Edition"><meta property="og:title" content="Aegis - Vansh's Edition | 3D Flight and Combat Game"><meta property="og:description" content="Fly through a destructible city, customize your armor and defend the skyline in this free 3D browser flight game."><meta property="og:url" content="https://aegisvansh.vercel.app/play"><meta property="og:image" content="https://aegisvansh.vercel.app/og-image.jpg"><meta property="og:image:alt" content="Aegis - Vansh's Edition above a futuristic city">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Aegis - Vansh's Edition | 3D Flight and Combat Game"><meta name="twitter:description" content="Fly through a destructible city, customize your armor and defend the skyline in this free 3D browser flight game."><meta name="twitter:image" content="https://aegisvansh.vercel.app/og-image.jpg">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#050b14"><style>/*STYLE*/</style></head>
@@ -43,6 +46,7 @@
   <div class="tools">
    <button id="settingsOpen" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
    <button id="pauseSettings" class="paused" title="Settings [,]" aria-label="Settings" aria-haspopup="dialog" aria-controls="settings32"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4l.6 2.8 1.8 1 2.7-.85 2 3.5-2.1 2v3.1l2.1 2-2 3.5-2.7-.85-1.8 1L14 22h-4l-.6-2.8-1.8-1-2.7.85-2-3.5 2.1-2v-3.1l-2.1-2 2-3.5 2.7.85 1.8-1Z"/><circle cx="12" cy="12" r="3.3"/></svg></button>
+   <button id="installApp" title="Install Aegis as an app" aria-label="Install Aegis as an app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></button>
    <button id="stats" title="Statistics" aria-label="Statistics" aria-haspopup="dialog" aria-controls="statistics"><svg aria-hidden="true"><use href="#i-stats"/></svg><span>Statistics</span></button>
    <button id="lightMode" title="City light [N] · Auto selects sunset at the launch deck" aria-label="City light · Auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 17h20M6 20h12M6 14a6 6 0 0 1 12 0M12 2v3M4 5l2 2M1 12l2 .4M20 5l-2 2m5 5-2 .4"/></svg><span>Auto</span></button>
    <button type="button" id="weatherMode" title="Weather [O] · Auto" aria-label="Weather · Auto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 16h11a4 4 0 0 0 .1-8 6.1 6.1 0 0 0-11.45 1A3.55 3.55 0 0 0 7 16Z"/><path d="m8 19-1 2m6-2-1 2m6-2-1 2"/></svg><span>Weather</span></button>
@@ -173,6 +177,12 @@
  </div>
 </dialog>
 <dialog id="settings32" aria-labelledby="s-title"></dialog>
+<dialog id="installHelp" aria-labelledby="installTitle">
+ <h2 id="installTitle">Install Aegis</h2>
+ <p id="installMessage"></p>
+ <p id="installSteps"></p>
+ <button id="installClose" type="button">Got it</button>
+</dialog>
 <dialog id="statistics" aria-labelledby="statsTitle">
  <div class="logTop">
   <h2 id="statsTitle">Statistics</h2>
