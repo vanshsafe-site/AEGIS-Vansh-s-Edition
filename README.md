@@ -70,7 +70,7 @@ Open the [home page](http://127.0.0.1:4173/), [game](http://127.0.0.1:4173/play)
 
 | Input | Action |
 |---|---|
-| **W A S D** + mouse | Move and steer |
+| **W A S D** + mouse | Move and steer; the camera follows your travel direction in free flight |
 | **Space** / **C** | Lift off and climb / descend and land |
 | **Shift** / **F** | Boost / toggle flight |
 | **LMB** / **RMB** | Pulse / beam |

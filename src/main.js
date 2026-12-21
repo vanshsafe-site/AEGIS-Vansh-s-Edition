@@ -1036,6 +1036,8 @@ async function launch(){
      bay.update(camera,time,zoom,dt)
      return
    }else{
+     const viewYaw=yaw+flightAngle,viewHeading=direction(viewYaw,pitch)
+     const viewLateral=new V(Math.cos(viewYaw),0,-Math.sin(viewYaw))
      const skill=actions.state,core=skill.action==='chest'?Math.sin(skill.phase*Math.PI):0
      const fight=skill.stance
      const sweepView=skill.action==='sweep'?T.MathUtils.smoothstep(skill.phase,.11,.38)*(1-T.MathUtils.smoothstep(skill.phase,.722,1)):0
@@ -1067,35 +1069,35 @@ async function launch(){
      camDist=damp(camDist,4.4+1.17*tunnel+.39*opening+1.49*sweepView+.47*rollView-.493*glidePose-.97*hoverView-1.82*glide-.873*chase-1.19*tracking-.424*pushIn-.45*boost-1.45*aim+fight*.75+core*.48+(actions.holding?1.18:0)+Math.min(.95,vel.length()*.022)*(1-tracking),6,dt)
      offset=damp(offset,.79*(1-sweepView)*(1-tracking)+.168*hoverView-.73*glide-.24*aero.slip*(1-aim)+aim*.13-.74*boost-.34*fight+.68*core,6,dt)
      const base=pos.clone().addScaledVector(up,1.34+.174*opening*opening)
-     const vertical=new V().crossVectors(lateral,heading)
+     const vertical=new V().crossVectors(viewLateral,viewHeading)
      base.y-=.526*rollView+.388*glidePose+.393*hoverView+.186*glide+.223*chase+.436*tracking+.04*opening-.17*pushIn+.37*plantView
      base.y+=.331*tunnel
      base.y+=.32*sweepView+.39*fight+(actions.holding?.39:0)+Math.min(.018,vel.length()*.0015)*-Math.cos(4*Math.PI*(hero.stridePhase-.094))*(landed&&!actions.busy?1:0)
      const rise=.113*tracking*(1-Math.max(aim,fire))*(1-T.MathUtils.smoothstep(deck.spawnZ-pos.z,1,14))
-     const delta=heading.clone().multiplyScalar(-camDist-.46*tunnel+.45*opening*(1-tracking)).addScaledVector(lateral,offset).addScaledVector(vertical,.48+boost*.16+rise*camDist)
+     const delta=viewHeading.clone().multiplyScalar(-camDist-.46*tunnel+.45*opening*(1-tracking)).addScaledVector(viewLateral,offset).addScaledVector(vertical,.48+boost*.16+rise*camDist)
      // Track a vertical landing over the leading shoulder. This uses
      // the same wall sweep as flight and returns to aim on any action.
      if(plantView>.001){
-       const close=direction(yaw,-.035).multiplyScalar(-2.11).addScaledVector(lateral,1.98)
+       const close=direction(viewYaw,-.035).multiplyScalar(-2.11).addScaledVector(viewLateral,1.98)
        delta.lerp(close,plantView)
      }
      // Track both silhouettes for melee, moving the camera to the flank.
      // Re-use the regular wall sweep and return to the reticle when aiming.
      if(orbit>.001){
        const angle=orbit*1.04
-       const sideView=direction(yaw,-.084).multiplyScalar(-4.05*Math.cos(angle))
-       sideView.addScaledVector(lateral,3.54*Math.sin(angle)+.44);sideView.y+=.39
+       const sideView=direction(viewYaw,-.084).multiplyScalar(-4.05*Math.cos(angle))
+       sideView.addScaledVector(viewLateral,3.54*Math.sin(angle)+.44);sideView.y+=.39
        delta.lerp(sideView,Math.min(1,orbit*2.15))
      }
      if(arch>0){
-       const high=direction(yaw,0).multiplyScalar(-3.04+follow*1.6).addScaledVector(lateral,4.14)
+       const high=direction(viewYaw,0).multiplyScalar(-3.04+follow*1.6).addScaledVector(viewLateral,4.14)
        high.y=6.05*arch+follow*1.41
        delta.lerp(high,arch)
      }
      // Side dolly follows a full loop without flipping the horizon.
      const pass=acro.name==='Vertical loop'?Math.sin(acro.phase*Math.PI)**2:0
      if(pass){
-       const cut=direction(yaw,0).multiplyScalar(-3).addScaledVector(lateral,11.8)
+       const cut=direction(viewYaw,0).multiplyScalar(-3).addScaledVector(viewLateral,11.8)
        cut.y=1.48
        delta.lerp(cut,pass)
      }
@@ -1105,7 +1107,7 @@ async function launch(){
      camera.position.copy(base).addScaledVector(delta,d)
      camera.position.y=Math.max(camera.position.y,land.ground(camera.position.x,camera.position.z)+.21)
      hero.root.visible=d>.78
-     camera.rotation.set(pitch-rise-0.0405*runwayLens+shake*Math.sin(shakeTime*83)*.047,yaw,bank*(.13+aero.drift*.27)-.26*aero.slip*(1-aim)+.062*Math.sin(aero.roll)+shake*Math.cos(shakeTime*95)*.045,'YXZ')
+     camera.rotation.set(pitch-rise-0.0405*runwayLens+shake*Math.sin(shakeTime*83)*.047,viewYaw,bank*(.13+aero.drift*.27)-.26*aero.slip*(1-aim)+.062*Math.sin(aero.roll)+shake*Math.cos(shakeTime*95)*.045,'YXZ')
      if(pass>.001){
        const saved=camera.quaternion.clone()
        camera.lookAt(eye())
@@ -1118,14 +1120,14 @@ async function launch(){
      }
      if(arch>0){
        const saved=camera.quaternion.clone()
-       const center=eye().addScaledVector(direction(yaw,0),1.81+1.23*follow)
+       const center=eye().addScaledVector(direction(viewYaw,0),1.81+1.23*follow)
        center.y-=1.95*T.MathUtils.smoothstep(dropView,.336,.598)+2.26*follow
        camera.lookAt(center)
        camera.quaternion.slerp(saved,1-arch)
      }
      if(orbit>.001){
        const saved=camera.quaternion.clone()
-       camera.lookAt(eye().addScaledVector(direction(yaw,0),.91))
+       camera.lookAt(eye().addScaledVector(direction(viewYaw,0),.91))
        camera.quaternion.slerp(saved,1-orbit)
      }
    }
