@@ -105,7 +105,7 @@ async function launch(){
  const padLaunch='Left stick ↑ + RB   /   Lean and launch',psLaunch=padLaunch.replace('RB','R1')
  const padJump='Take off with A, then LB + LT',psJump='Take off with ✕, then L1 + L2'
  let touch,carrier,deckFight,invasion,encounterVisible=false
- const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Push the stick fully forward to launch':'Tap Lift, then Moves'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
+ const hintFor=(keys,ps,xbox)=>touch?.enabled?(keys===launchTip?'Hold W + Boost to launch':'Tap Lift, then Moves'): document.body.dataset.input==='gamepad'?document.body.dataset.pad==='ps'?ps:xbox:keys
  let practiceStart=false,padOpen=true,nextPadCheck=0
  let brace=0,braceTimer=0,preload=0,lastGust=-20
  let winding=false,queuedShot=false,orbit=0,orbitHold=0,ramTargetCD=0

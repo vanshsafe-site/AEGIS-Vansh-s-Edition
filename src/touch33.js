@@ -44,7 +44,10 @@ function interface33(){
  const panel=document.createElement('section')
  panel.id='touch33'
  panel.setAttribute('aria-label','Touch controls')
- panel.innerHTML='<div id="stick33" role="img" aria-label="Movement stick" hidden><i></i><span>Move</span></div>'+button(['Pause','Pause'])+
+ panel.innerHTML='<div id="wasd33" role="group" aria-label="Movement keys">'+
+   [['KeyW','Move forward'],['KeyA','Move left'],['KeyS','Move backward'],['KeyD','Move right']]
+    .map(([code,label])=>'<button type="button" data-touch="'+code+'" aria-label="'+label+' ('+code.slice(-1)+')"><span>'+code.slice(-1)+'</span></button>').join('')+
+   '</div>'+button(['Pause','Pause'])+
    Object.entries(banks).map(([name,list])=>'<div data-bank="'+name+'">'+list.map(button).join('')+'</div>').join('')
  document.body.append(panel)
  return panel
@@ -56,7 +59,7 @@ function touchHelp(enabled){
  dialog.setAttribute('aria-labelledby','touchTitle33')
  dialog.innerHTML='<form method="dialog"><button aria-label="Close" value="close"><svg><use href="#i-x"/></svg></button>'+
    '<h2 id="touchTitle33">Touch controls</h2>'+
-   '<p><b>Move</b> Drag anywhere on the left. Push straight up past the ring and hold to launch from the tower. Ease off to stop boosting.</p>'+
+   '<p><b>Move</b> Hold the on-screen W, A, S and D keys to move. Hold W and Boost to launch from the tower.</p>'+
    '<p><b>Aim</b> Swipe on the right, or drag directly on an attack while firing. Hold Lift to take off. Hold Lower to land.</p>'+
    '<p><b>Skills</b> Tap for eight powers. Keep Flame or Tether pressed. Back returns to your primary attacks.</p>'+
    '<p><b>Moves</b> Steer sideways and tap Flip for a barrel roll. Tap Loop with enough altitude. Open Tactics for focus, dodges, grabs and travel.</p>'+
@@ -77,19 +80,14 @@ function touchHelp(enabled){
 }
 
 export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
- const body=document.body, panel=interface33(),stick=panel.querySelector('#stick33')
+ const body=document.body, panel=interface33()
  const pointers=new Map(),held=new Map(),hardware=new Set()
  const landscape=matchMedia('(orientation: landscape)')
- let side=0,forward=0,enabled=false,stickPointer=null
+ let enabled=false,clearing=false
  function syncConsole(){
    const consoleMode=enabled&&landscape.matches
    body.classList.toggle('console33',consoleMode)
-   const visible=consoleMode&&mode()==='play'&&!riding()&&!dead()
-   if(!visible&&stickPointer){clear();return}
-   if(!stickPointer){
-     stick.hidden=!visible
-     stick.style.removeProperty('left');stick.style.removeProperty('top')
-   }
+   if((!consoleMode||mode()!=='play'||riding()||dead())&&pointers.size&&!clearing)clear()
  }
  function enable(value){
    if(enabled===value)return
@@ -142,28 +140,17 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    const p=pointers.get(id)
    if(!p)return
    pointers.delete(id)
-   if(p===stickPointer){stickPointer=null;side=forward=0}
    for(const code of p.codes)key(p,code,false)
    if(p.button&&![...pointers.values()].some(other=>other.button===p.button))p.button.classList.remove('held')
    syncConsole()
  }
  function clear(){
+   if(clearing)return
+   clearing=true
    for(const id of pointers.keys())release(id)
    bank('main')
+   clearing=false
    syncConsole()
- }
- function moveStick(p,dx,dy){
-   const d=Math.hypot(dx,dy),reach=Math.min(1,d/p.radius)
-   const strength=Math.max(0,(reach-.13)/.87)/(d||1)
-   side=dx*strength;forward=-dy*strength
-   const k=reach*p.radius/(d||1)
-   stick.firstElementChild.style.transform='translate('+dx*k+'px,'+dy*k+'px)'
-   for(const [code,value] of [['KeyA',-side],['KeyD',side],['KeyW',forward],['KeyS',-forward]]){
-     key(p,code,value>(p.codes.has(code)?.15:.28))
-   }
-   const boost=forward>.65&&d>p.radius*(p.codes.has('ShiftLeft')?1:1.27)
-   stick.classList.toggle('boost',boost)
-   key(p,'ShiftLeft',boost)
  }
  function down(e){
    if(e.pointerType==='mouse'){
@@ -188,18 +175,13 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
      send(code,true);send(code,false)
      return
    }
+   if(!button&&e.clientX<innerWidth*.5)return
    const p={x:e.clientX,y:e.clientY,button,codes:new Set()}
    pointers.set(e.pointerId,p)
    node.setPointerCapture(e.pointerId)
    if(action){
      button.classList.add('held')
      key(p,action,true)
-   }else if(!riding()&&p.x<innerWidth*.5&&!stickPointer){
-     stickPointer=p
-     stick.style.left=p.x+'px';stick.style.top=p.y+'px'
-     stick.hidden=false
-     p.radius=stick.offsetWidth*.5
-     moveStick(p,0,0)
    }
  }
  function move(e){
@@ -207,7 +189,6 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    if(!p)return
    if(mode()!=='play'||dead()){clear();return}
    const dx=e.clientX-p.x,dy=e.clientY-p.y
-   if(p===stickPointer){moveStick(p,dx,dy);return}
    p.x=e.clientX;p.y=e.clientY
    const opts=options(),scale=Math.min(3.9,2200/innerWidth)*(opts.sensitivity||1)
    aim(dx*scale,dy*scale*(opts.invertY?-1:1))
@@ -227,5 +208,9 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
  for(const type of ['mousemove','mousedown','mouseup']){
    window.addEventListener(type,e=>{if(enabled&&e.sourceCapabilities?.firesTouchEvents&&mode()==='play')e.stopImmediatePropagation()},true)
  }
- return {get side(){return side},get forward(){return forward},get enabled(){return enabled},down:code=>held.has(code),clear}
+ return {
+   get side(){return Number(held.has('KeyD'))-Number(held.has('KeyA'))},
+   get forward(){return Number(held.has('KeyW'))-Number(held.has('KeyS'))},
+   get enabled(){return enabled},down:code=>held.has(code),clear
+ }
 }
