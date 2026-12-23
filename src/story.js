@@ -205,13 +205,14 @@ export function createStoryMode({
     const pool = en.length ? en : voices
     if (badge === 'aegis') {
       return (
-        pool.find(v => /guy|ryan|daniel|alex|male|george|james/i.test(v.name)) ||
+        pool.find(v => /guy|ryan|daniel|alex|george|james|christopher|eric|male/i.test(v.name) && !/female|zira|hazel|aria|jenny/i.test(v.name)) ||
+        pool.find(v => !/female|zira|hazel|aria|jenny|susan|heera/i.test(v.name)) ||
         pool[0]
       )
     }
     if (badge === 'kevin') {
       return (
-        pool.find(v => /mark|david|zira|google us|robot|synth/i.test(v.name)) ||
+        pool.find(v => /mark|david|google us|robot|synth/i.test(v.name)) ||
         pool[pool.length > 1 ? 1 : 0]
       )
     }
@@ -226,14 +227,14 @@ export function createStoryMode({
       const voice = pickVoice(line.badge)
       if (voice) u.voice = voice
       if (line.badge === 'kevin') {
-        u.pitch = 0.78
-        u.rate = 1.06
+        u.pitch = 0.45
+        u.rate = 1.14
       } else if (line.badge === 'aegis') {
-        u.pitch = 0.92
-        u.rate = 0.98
+        u.pitch = 0.66
+        u.rate = 0.94
       } else {
-        u.pitch = 0.65
-        u.rate = 1.12
+        u.pitch = 0.5
+        u.rate = 1.15
       }
       u.onend = () => {
         if (!inCutscene) return
