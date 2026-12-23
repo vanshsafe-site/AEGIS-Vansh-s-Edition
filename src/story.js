@@ -275,6 +275,21 @@ export function createStoryMode({
     nextChapter()
   }
 
+  window.addEventListener('keydown', e => {
+    if (!active || e.repeat) return
+    if (inCutscene && (e.code === 'Enter' || e.code === 'Space')) {
+      e.preventDefault()
+      advanceCutscene()
+    } else if (!inCutscene && e.code === 'KeyK') {
+      const ch = CHAPTERS[chapterIdx]
+      if (ch && ch.mode !== 'invasion') {
+        e.preventDefault()
+        sound.click()
+        nextChapter()
+      }
+    }
+  })
+
   function start() {
     active = true
     chapterIdx = -1
