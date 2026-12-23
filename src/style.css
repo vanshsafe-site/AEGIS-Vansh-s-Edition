@@ -531,22 +531,8 @@ body:not([data-mode="play"]) #storyHud {
 
 @media (orientation: landscape) and (max-height: 520px) {
   .intro {
-    top: max(8px, env(safe-area-inset-top));
-    transform: none;
-  }
-  h1 {
-    width: min(18vw, 120px);
-    margin-bottom: 6px;
-  }
-  .actions {
-    gap: 4px;
-  }
-  .actions button {
-    padding: 5px 10px;
-    min-height: 0;
-    font-size: 12px;
-  }
-  .actions button small {
-    display: none;
+    top: max(10px, env(safe-area-inset-top));
+    transform: scale(0.74);
+    transform-origin: top left;
   }
 }
