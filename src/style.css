@@ -475,23 +475,28 @@ body.overview #menu #inspect:active{cursor:grabbing}
 
 #storyHud {
   position: fixed;
-  top: 16px;
+  top: 64px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 420;
   background: rgba(8, 15, 28, 0.78);
   border: 1px solid rgba(94, 234, 212, 0.35);
   border-radius: 999px;
-  padding: 7px 18px;
+  padding: 6px 16px;
   display: flex;
   align-items: center;
   gap: 12px;
   font-family: 'Oxanium', 'Barlow Condensed', sans-serif;
   color: #e2e8f0;
-  font-size: 13px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   pointer-events: auto;
   backdrop-filter: blur(6px);
+  max-width: min(92vw, 680px);
+}
+
+body:not([data-mode="play"]) #storyHud {
+  display: none;
 }
 
 #storyHud[hidden] {
