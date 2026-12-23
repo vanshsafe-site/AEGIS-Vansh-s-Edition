@@ -192,7 +192,7 @@ export function createStoryMode({
     lineIdx = 0
     hud.hidden = true
     overlay.hidden = false
-    requestAnimationFrame(() => overlay.classList.add('visible'))
+    overlay.classList.add('visible')
     renderLine()
   }
 
