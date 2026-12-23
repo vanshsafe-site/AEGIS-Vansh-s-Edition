@@ -50,7 +50,7 @@ Press **H** in the hangar for controls and flight tricks.
 - **Landscape and fullscreen on mobile.** Starting any mode requests fullscreen and locks landscape. Portrait shows a rotate prompt, and leaving fullscreen mid-game pauses it until you tap to return. iPhone Safari has no fullscreen API for web pages, so there only the landscape prompt applies. Use Add to Home Screen for a fullscreen launch.
 - **Installable web app.** Choose the install icon in the game menu to add Aegis to a phone, tablet or desktop. Browsers with native installation show their install prompt; Safari and other browsers without one show device-specific instructions. The service worker keeps the game available for offline revisits after its first online launch as an installed app.
 - **Manual resolution.** Settings → Graphics → Resolution: Auto, 480p up to 2160p, or a custom height from 240 to 4320. Width follows your screen aspect ratio. The current internal size is shown next to the quality presets.
-- **Background music.** The Iron Man 3 theme loops once you tap or press a key. Settings → Audio has a Music slider, and Mute all and the M key silence it. See the music note in [CREDITS.md](CREDITS.md).
+- **Background music.** The Iron Man 3 theme loops once you tap or press a key. Settings → Audio has a Music slider, and Mute all silences it. During play, use Shift+M to mute because M fires the palm pulse. See the music note in [CREDITS.md](CREDITS.md).
 - **Cleaner links.** Links to the original hosted site and project pages are gone. The credit links that the license requires stay in the in-game Credits and below.
 - Renamed to **Aegis - Vansh's Edition**. The build is `dist/Aegis-Vansh-Edition.html`.
 
@@ -71,14 +71,15 @@ Open the [home page](http://127.0.0.1:4173/), [game](http://127.0.0.1:4173/play)
 
 | Input | Action |
 |---|---|
-| **W A S D** + mouse | Move and steer; the camera follows your travel direction in free flight |
+| **W A S D** | Move; on foot, A/D turn as you walk and the camera follows your heading |
 | **Space** / **C** | Lift off and climb / descend and land |
 | **Shift** / **F** | Boost / toggle flight |
-| **LMB** / **RMB** | Pulse / beam |
+| **LMB** / **M** · **RMB** / **N** | Pulse / beam |
+| **Arrow keys** | Turn and aim without a mouse |
 | **7** / **G** / **Home** | Meridian / Northstar Pier / tower |
 | **H** | Open the manual, including Credits under System |
 
-Touch controls appear on supported phones. Use the left thumb to move and swipe on the right to steer.
+During play, **Shift+M** toggles sound and **Shift+N** switches daylight/sunset; outside play, **M** and **N** keep those menu shortcuts. Touch controls appear on supported phones. Use the left thumb to move and swipe on the right to steer.
 
 ## Build with an agent
 
