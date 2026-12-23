@@ -192,13 +192,67 @@ export function createStoryMode({
       clearTimeout(cutsceneTimer)
       cutsceneTimer = null
     }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel()
+    }
+  }
+
+  function pickVoice(badge) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
+    const voices = window.speechSynthesis.getVoices()
+    if (!voices.length) return null
+    const en = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'))
+    const pool = en.length ? en : voices
+    if (badge === 'aegis') {
+      return (
+        pool.find(v => /guy|ryan|daniel|alex|male|george|james/i.test(v.name)) ||
+        pool[0]
+      )
+    }
+    if (badge === 'kevin') {
+      return (
+        pool.find(v => /mark|david|zira|google us|robot|synth/i.test(v.name)) ||
+        pool[pool.length > 1 ? 1 : 0]
+      )
+    }
+    return pool[0]
+  }
+
+  function speakLine(line) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false
+    try {
+      window.speechSynthesis.cancel()
+      const u = new SpeechSynthesisUtterance(line.text)
+      const voice = pickVoice(line.badge)
+      if (voice) u.voice = voice
+      if (line.badge === 'kevin') {
+        u.pitch = 0.78
+        u.rate = 1.06
+      } else if (line.badge === 'aegis') {
+        u.pitch = 0.92
+        u.rate = 0.98
+      } else {
+        u.pitch = 0.65
+        u.rate = 1.12
+      }
+      u.onend = () => {
+        if (!inCutscene) return
+        clearTimeout(cutsceneTimer)
+        cutsceneTimer = setTimeout(() => advanceCutscene(true), 450)
+      }
+      window.speechSynthesis.speak(u)
+      return true
+    } catch {
+      return false
+    }
   }
 
   function scheduleNextLine() {
     clearCutsceneTimer()
     if (!inCutscene || !currentScene) return
     const line = currentScene.lines[lineIdx]
-    const delay = Math.max(3200, Math.min(6200, 1400 + line.text.length * 38))
+    speakLine(line)
+    const delay = Math.max(4000, Math.min(8000, 1800 + line.text.length * 48))
     cutsceneTimer = setTimeout(() => {
       advanceCutscene(true)
     }, delay)
