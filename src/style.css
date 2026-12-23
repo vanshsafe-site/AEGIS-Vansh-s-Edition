@@ -523,3 +523,14 @@ body.overview #menu #inspect:active{cursor:grabbing}
   background: rgba(56, 189, 248, 0.35);
   color: #fff;
 }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .intro {
+    top: max(14px, env(safe-area-inset-top));
+    transform: none;
+  }
+  h1 {
+    width: min(24vw, 160px);
+    margin-bottom: 2vh;
+  }
+}
