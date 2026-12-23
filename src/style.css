@@ -307,3 +307,5 @@ body.overview #menu #inspect:active{cursor:grabbing}
 #milestones div{padding:9px 5px 11px;background:linear-gradient(90deg,#77e9ff var(--score),#294050 0) bottom/100% 2px no-repeat;font-size:14px;font-weight:600}
 #milestones .earned{color:#ffcb6b}
 #milestones small{font-size:12px;font-weight:400;color:#beccda;display:block;margin-top:3px}
+
+@import './story.css';

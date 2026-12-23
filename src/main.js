@@ -4,6 +4,7 @@ import {mobile34} from './mobile34.js'
 import {carrier33} from './carrier33.js'
 import {deck33} from './deck33.js'
 import {invasion33} from './invasion33.js'
+import {createStoryMode} from './story.js'
 import {gamepad32} from './gamepad32.js'
 import {makeOptions,readOptions} from './settings32.js'
 import {arcs} from './arc31.js'
@@ -499,6 +500,8 @@ async function launch(){
    rideInfo();stats.anchor();sound.click();view.shadow()
  }
  by('patrol').onclick=()=>play(false,false,true)
+const story=createStoryMode({by,play,visitMeridian,course,actions,invasion,sound,notify,menu})
+by('story').onclick=()=>story.start()
  by('retry').onclick=()=>play(false,true)
  by('course').onclick=()=>{if(course.active){course.clear();play()}else play(true)}
  by('restart').onclick=()=>play(false,true)
@@ -1343,6 +1346,7 @@ async function launch(){
        if(!actions.dead){
          deckFight.update(dt,pos)
          if(invasion.active)invasion.update(dt,pos)
+        story.update(dt)
        }
        if(externalFight()!==encounterVisible){
          encounterVisible=!encounterVisible
