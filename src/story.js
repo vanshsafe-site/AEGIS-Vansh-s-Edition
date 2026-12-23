@@ -153,6 +153,7 @@ export function createStoryMode({
   let chapterTimer = 0
   let patrolTimer = 0
   let wasCourseActive = false
+  let cutsceneTimer = null
 
   const overlay = by('storyOverlay')
   const dialogWrap = by('storyDialogWrap')
@@ -186,6 +187,23 @@ export function createStoryMode({
     skipBtn.hidden = !!currentScene.victory
   }
 
+  function clearCutsceneTimer() {
+    if (cutsceneTimer) {
+      clearTimeout(cutsceneTimer)
+      cutsceneTimer = null
+    }
+  }
+
+  function scheduleNextLine() {
+    clearCutsceneTimer()
+    if (!inCutscene || !currentScene) return
+    const line = currentScene.lines[lineIdx]
+    const delay = Math.max(3200, Math.min(6200, 1400 + line.text.length * 38))
+    cutsceneTimer = setTimeout(() => {
+      advanceCutscene(true)
+    }, delay)
+  }
+
   function showCutscene(scene) {
     currentScene = scene
     inCutscene = true
@@ -194,9 +212,11 @@ export function createStoryMode({
     overlay.hidden = false
     overlay.classList.add('visible')
     renderLine()
+    scheduleNextLine()
   }
 
   function hideCutscene() {
+    clearCutsceneTimer()
     inCutscene = false
     overlay.classList.remove('visible')
     setTimeout(() => {
@@ -235,12 +255,13 @@ export function createStoryMode({
     menu()
   }
 
-  function advanceCutscene() {
+  function advanceCutscene(auto = false) {
     if (!inCutscene || !currentScene) return
-    sound.click()
+    if (!auto) sound.click()
     if (lineIdx < currentScene.lines.length - 1) {
       lineIdx++
       renderLine()
+      scheduleNextLine()
       return
     }
     if (currentScene.victory) {
