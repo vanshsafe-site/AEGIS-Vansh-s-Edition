@@ -532,7 +532,12 @@ body:not([data-mode="play"]) #storyHud {
 @media (orientation: landscape) and (max-height: 520px) {
   .intro {
     top: max(10px, env(safe-area-inset-top));
-    transform: scale(0.74);
-    transform-origin: top left;
+    transform: none;
+  }
+  .actions {
+    max-height: 54vh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-right: 4px;
   }
 }
