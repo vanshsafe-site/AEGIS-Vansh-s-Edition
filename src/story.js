@@ -303,8 +303,8 @@ export function createStoryMode({
       wasCourseActive = course.active
     } else if (ch.mode === 'patrol') {
       patrolTimer += dt
-      const wave = actions.incidents.wave ?? 1
-      if (wave > 3 || (patrolTimer > 3 && !actions.incidents.active)) {
+      const { clears = 0 } = actions.incidents.stats?.() ?? {}
+      if (clears >= 3 || (patrolTimer > 3 && !actions.incidents.active)) {
         actions.clear()
         nextChapter()
       }
