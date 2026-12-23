@@ -303,7 +303,9 @@ export function createStoryMode({
       wasCourseActive = course.active
     } else if (ch.mode === 'patrol') {
       patrolTimer += dt
-      if (patrolTimer > 28 && !actions.incidents.active) {
+      const wave = actions.incidents.wave ?? 1
+      if (wave > 1 || (patrolTimer > 3 && !actions.incidents.active)) {
+        actions.clear()
         nextChapter()
       }
     } else if (ch.mode === 'meridian') {
