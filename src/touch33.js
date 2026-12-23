@@ -45,7 +45,7 @@ function interface33(){
  panel.id='touch33'
  panel.setAttribute('aria-label','Touch controls')
  panel.innerHTML='<div id="wasd33" role="group" aria-label="Movement keys">'+
-   [['KeyW','Move forward'],['KeyA','Move left'],['KeyS','Move backward'],['KeyD','Move right']]
+   [['KeyW','Move forward']]
     .map(([code,label])=>'<button type="button" data-touch="'+code+'" aria-label="'+label+' ('+code.slice(-1)+')"><span>'+code.slice(-1)+'</span></button>').join('')+
    '</div>'+button(['Pause','Pause'])+
    Object.entries(banks).map(([name,list])=>'<div data-bank="'+name+'">'+list.map(button).join('')+'</div>').join('')
@@ -59,7 +59,7 @@ function touchHelp(enabled){
  dialog.setAttribute('aria-labelledby','touchTitle33')
  dialog.innerHTML='<form method="dialog"><button aria-label="Close" value="close"><svg><use href="#i-x"/></svg></button>'+
    '<h2 id="touchTitle33">Touch controls</h2>'+
-   '<p><b>Move</b> Hold the on-screen W, A, S and D keys to move. Hold W and Boost to launch from the tower.</p>'+
+   '<p><b>Move</b> Hold the on-screen W key to move forward. Hold W and Boost to launch from the tower.</p>'+
    '<p><b>Aim</b> Swipe on the right, or drag directly on an attack while firing. Hold Lift to take off. Hold Lower to land.</p>'+
    '<p><b>Skills</b> Tap for eight powers. Keep Flame or Tether pressed. Back returns to your primary attacks.</p>'+
    '<p><b>Moves</b> Steer sideways and tap Flip for a barrel roll. Tap Loop with enough altitude. Open Tactics for focus, dodges, grabs and travel.</p>'+

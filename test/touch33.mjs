@@ -92,7 +92,7 @@ try{
  }
  const menu=['start','patrol','course','invasion','pier','gallery','settingsOpen','help','assemble','zoom']
  const inGame=['Pause','Fire','Laser','Space','KeyC','ShiftLeft','@skills','@moves','KeyK','KeyJ']
- const movement=['KeyW','KeyA','KeyS','KeyD']
+ const movement=['KeyW']
  await page.goto(pathToFileURL(file).href+'#capture',{timeout:90000})
  await page.waitForFunction(()=>window.pilot!==undefined,null,{timeout:90000})
  await page.evaluate(()=>document.fonts.ready)
@@ -178,9 +178,6 @@ try{
  await tap(control('@tactics'))
  await layout('tactics',['KeyT','KeyJ','KeyK','Tab','KeyL','KeyI','KeyG'])
  await tap(control('@main'))
- await start(await target('KeyD'));await waitFrame()
- assert.equal((await check('right strafe')).side,1)
- await lift()
  await size(390,844)
  await neutral('orientation')
  await cancel()

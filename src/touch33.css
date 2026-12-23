@@ -19,7 +19,7 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
 }
 #wasd33{
  display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);
- grid-template-columns:repeat(3,var(--ts));grid-template-areas:". w ." "a s d";
+ grid-template-columns:repeat(3,var(--ts));grid-template-areas:". w .";
  gap:var(--tg);pointer-events:none
 }
 #wasd33 button{
@@ -27,9 +27,6 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  font-size:clamp(15px,4vmin,22px);font-weight:750;color:#eaf8ff
 }
 #wasd33 [data-touch="KeyW"]{grid-area:w}
-#wasd33 [data-touch="KeyA"]{grid-area:a}
-#wasd33 [data-touch="KeyS"]{grid-area:s}
-#wasd33 [data-touch="KeyD"]{grid-area:d}
 .touch33.riding #touch33 [data-bank]{display:none}
 .touch33.riding #wasd33{display:none}
 #touch33 button{
