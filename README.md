@@ -71,7 +71,7 @@ Open the [home page](http://127.0.0.1:4173/), [game](http://127.0.0.1:4173/play)
 
 | Input | Action |
 |---|---|
-| **W A S D** | Move; on foot, A/D turn as you walk and the camera follows your heading |
+| **W** | Move forward; steer with the mouse or arrow keys |
 | **Space** / **C** | Lift off and climb / descend and land |
 | **Shift** / **F** | Boost / toggle flight |
 | **LMB** / **M** · **RMB** / **N** | Pulse / beam |

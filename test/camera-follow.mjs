@@ -32,10 +32,14 @@ try{
   p.keys.clear();p.pos.set(0,.021,320);p.vel.setScalar(0);p.setFly(false);p.look(0,0)
   for(let i=0;i<30;i++)p.step(1/60)
   const start=p.state().position
-  p.keys.add('KeyA')
+  p.keys.add('KeyA');p.keys.add('KeyS');p.keys.add('KeyD')
   for(let i=0;i<48;i++)p.step(1/60)
-  const turned=p.state(),moved=Math.hypot(turned.position[0]-start[0],turned.position[2]-start[2])
-  p.keys.delete('KeyA')
+  const stopped=p.state(),legacyMove=Math.hypot(stopped.position[0]-start[0],stopped.position[2]-start[2])
+  p.keys.clear()
+  p.keys.add('ArrowLeft')
+  for(let i=0;i<48;i++)p.step(1/60)
+  const turned=p.state()
+  p.keys.delete('ArrowLeft')
   const heading=turned.yaw,beforeW=turned.position
   p.keys.add('KeyW')
   for(let i=0;i<24;i++)p.step(1/60)
@@ -49,11 +53,11 @@ try{
   p.keys.delete('KeyM');p.keys.add('KeyN');p.step(1/60)
   const beam=document.querySelector('#laser').classList.contains('hot')
   p.keys.clear()
-  return {landed:turned.landed,moved,yaw:heading,forward,behind,pulse,beam}
+  return {landed:turned.landed,legacyMove,yaw:heading,forward,behind,pulse,beam}
  })
- assert(controls.landed,'Keyboard turn test should start on foot')
- assert(controls.moved>.1,'A should move the pilot while turning left on foot')
- assert(controls.yaw>.5,'A should leave the pilot facing left')
+ assert(controls.landed,'Keyboard movement test should start on foot')
+ assert(controls.legacyMove<.1,'A/S/D should not move the pilot')
+ assert(controls.yaw>.5,'ArrowLeft should turn the pilot and camera')
  assert(controls.forward>.1,'W should continue in the new facing direction')
  assert(controls.behind<0,'The camera should remain behind the new heading')
  assert(controls.pulse,'M should activate the palm pulse')

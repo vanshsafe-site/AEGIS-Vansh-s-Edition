@@ -704,18 +704,13 @@ async function launch(){
      return
    }
    const priorAir=flying||!landed,fall=vel.y,approachSpeed=Math.hypot(vel.x,vel.z)
-   let side=touch.side||pad.side||(+pressed('KeyD')-pressed('KeyA')),forward=touch.forward||pad.forward||(+pressed('KeyW')-pressed('KeyS'))
+   let side=touch.side||pad.side||0,forward=touch.forward||pad.forward||+pressed('KeyW')
    acro.update(dt,flying&&!diving)
    if(acro.name&&actions.busy)acro.cancel()
    if(acro.near)wallKick(side)
    const climb=+pressed('Space')-pressed('KeyC','ControlLeft')
    const look=+pressed('ArrowLeft')-pressed('ArrowRight')
-   const turnWalk=landed&&!flying&&!touch.side&&!pad.side?(+pressed('KeyA')-+pressed('KeyD')):0
-   yaw+=(look+turnWalk)*dt*1.96+aero.reversal(dt)
-   if(turnWalk){
-     side=0
-     if(!pressed('KeyW')&&!pressed('KeyS'))forward=1
-   }
+   yaw+=look*dt*1.96+aero.reversal(dt)
    pitch=clamp(pitch+(+pressed('ArrowUp')-pressed('ArrowDown'))*dt*1.46,-1.43,1.43)
    // The approach pad and the tunnel share a centerline. Arm on foot,
    // including after flying in from the river or landing on the open pad.
