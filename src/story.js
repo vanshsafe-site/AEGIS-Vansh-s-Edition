@@ -240,6 +240,11 @@ export function createStoryMode({
         clearTimeout(cutsceneTimer)
         cutsceneTimer = setTimeout(() => advanceCutscene(true), 450)
       }
+      u.onerror = () => {
+        if (!inCutscene) return
+        clearTimeout(cutsceneTimer)
+        cutsceneTimer = setTimeout(() => advanceCutscene(true), 2500)
+      }
       window.speechSynthesis.speak(u)
       return true
     } catch {
@@ -251,8 +256,10 @@ export function createStoryMode({
     clearCutsceneTimer()
     if (!inCutscene || !currentScene) return
     const line = currentScene.lines[lineIdx]
-    speakLine(line)
-    const delay = Math.max(4000, Math.min(8000, 1800 + line.text.length * 48))
+    const spoke = speakLine(line)
+    const delay = spoke
+      ? 20000
+      : Math.max(4000, Math.min(8000, 1800 + line.text.length * 48))
     cutsceneTimer = setTimeout(() => {
       advanceCutscene(true)
     }, delay)
