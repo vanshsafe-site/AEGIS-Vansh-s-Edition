@@ -26,7 +26,7 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  border-radius:28%;background:linear-gradient(145deg,#19344bcc,#091320be);
  font-size:clamp(15px,4vmin,22px);font-weight:750;color:#eaf8ff
 }
-#wasd33 [data-touch="KeyW"]{grid-area:w}
+#wasd33 [data-touch="KeyW"]{grid-area:w;border-radius:50%}
 .touch33.riding #touch33 [data-bank]{display:none}
 .touch33.riding #wasd33{display:none}
 #touch33 button{

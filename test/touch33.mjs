@@ -124,6 +124,7 @@ try{
  await tap('#start')
  await tick()
  await layout('flight',[...inGame,...movement])
+ assert.equal(await page.locator('#wasd33 [data-touch="KeyW"]').evaluate(el=>getComputedStyle(el).borderRadius),'50%')
  assert((await check('tower')).launchAssist)
  const forward=await target('KeyW'),boost=await target('ShiftLeft',2)
  await start(forward,boost)
