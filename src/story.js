@@ -192,64 +192,10 @@ export function createStoryMode({
       clearTimeout(cutsceneTimer)
       cutsceneTimer = null
     }
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel()
-    }
-  }
-
-  function pickVoice(badge) {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null
-    const voices = window.speechSynthesis.getVoices()
-    if (!voices.length) return null
-    const en = voices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'))
-    const pool = en.length ? en : voices
-    if (badge === 'aegis') {
-      return (
-        pool.find(v => /guy|ryan|daniel|alex|george|james|christopher|eric|male/i.test(v.name) && !/female|zira|hazel|aria|jenny/i.test(v.name)) ||
-        pool.find(v => !/female|zira|hazel|aria|jenny|susan|heera/i.test(v.name)) ||
-        pool[0]
-      )
-    }
-    if (badge === 'kevin') {
-      return (
-        pool.find(v => /mark|david|google us|robot|synth/i.test(v.name)) ||
-        pool[pool.length > 1 ? 1 : 0]
-      )
-    }
-    return pool[0]
-  }
-
-  function speakLine(line) {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return false
-    try {
-      window.speechSynthesis.cancel()
-      const u = new SpeechSynthesisUtterance(line.text)
-      const voice = pickVoice(line.badge)
-      if (voice) u.voice = voice
-      if (line.badge === 'kevin') {
-        u.pitch = 0.45
-        u.rate = 1.14
-      } else if (line.badge === 'aegis') {
-        u.pitch = 0.66
-        u.rate = 0.94
-      } else {
-        u.pitch = 0.5
-        u.rate = 1.15
-      }
-      u.onend = () => {}
-      u.onerror = () => {}
-      window.speechSynthesis.speak(u)
-      return true
-    } catch {
-      return false
-    }
   }
 
   function scheduleNextLine() {
     clearCutsceneTimer()
-    if (!inCutscene || !currentScene) return
-    const line = currentScene.lines[lineIdx]
-    speakLine(line)
   }
 
   function showCutscene(scene) {
