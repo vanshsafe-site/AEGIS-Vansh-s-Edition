@@ -17,18 +17,47 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  position:absolute;bottom:0;right:0;display:grid;grid-template-columns:repeat(3,var(--ts));
  gap:var(--tg);pointer-events:none
 }
-#wasd33{
- display:none;position:absolute;left:0;top:50%;transform:translateY(-50%);
- grid-template-columns:repeat(3,var(--ts));grid-template-areas:". w .";
- gap:var(--tg);pointer-events:none
+#stick33{
+ display:none;position:absolute;
+ --sr:clamp(48px,15vmin,70px);
+ width:calc(var(--sr) * 2);height:calc(var(--sr) * 2);
+ left:calc(var(--tl) + var(--sr) + 18px);top:calc(100% - var(--tb) - var(--sr) - 62px);
+ transform:translate(-50%,-50%);
+ border-radius:50%;pointer-events:none;
+ border:2px solid #eaf6ff66;
+ background:radial-gradient(circle,#eaf6ff14 0%,#0b1a2c38 66%,#07132158 100%);
+ box-shadow:inset 0 0 18px #9adfff1f,0 4px 18px #000a1a4d;
+ opacity:.52;transition:opacity 140ms,border-color 140ms,box-shadow 140ms
 }
-#wasd33 button{
- border-radius:28%;background:linear-gradient(145deg,#19344bcc,#091320be);
- font-size:clamp(15px,4vmin,22px);font-weight:750;color:#eaf8ff
+#stick33::before{
+ content:"";position:absolute;inset:12%;border-radius:50%;
+ border:1px dashed #d6f1ff38;pointer-events:none
 }
-#wasd33 [data-touch="KeyW"]{grid-area:w;border-radius:50%}
+#stick33 i{
+ position:absolute;left:50%;top:50%;width:42%;height:42%;
+ margin:-21% 0 0 -21%;border-radius:50%;
+ background:radial-gradient(circle at 35% 32%,#f6fcffeb,#a8d8f5bf 56%,#4c7da0aa);
+ border:1.5px solid #ffffffcc;
+ box-shadow:0 4px 12px #0008,inset 0 1px 4px #fff9;
+ transition:background 120ms,box-shadow 120ms
+}
+#stick33 span{
+ position:absolute;left:50%;top:-20px;transform:translateX(-50%);
+ font:700 9px/1 Type,sans-serif;letter-spacing:.12em;text-transform:uppercase;
+ color:#e3f5ffaa;text-shadow:0 1px 3px #000b;white-space:nowrap
+}
+#stick33.active{opacity:1;border-color:#d8f3ffbb;box-shadow:inset 0 0 22px #9ce4ff33,0 6px 22px #00102470}
+#stick33.boost{
+ border-color:#ffdb82f0;
+ box-shadow:0 0 22px #ffbe4d88,inset 0 0 24px #ffcf6e44
+}
+#stick33.boost i{
+ background:radial-gradient(circle at 35% 32%,#fff9e4,#ffd070ee 56%,#c27524dd);
+ box-shadow:0 0 16px #ffbf50aa,inset 0 1px 4px #fffc
+}
+#stick33.boost span{color:#ffe091}
 .touch33.riding #touch33 [data-bank]{display:none}
-.touch33.riding #wasd33{display:none}
+.touch33.riding #stick33{display:none!important}
 #touch33 button{
  pointer-events:auto;position:relative;width:var(--ts);height:var(--ts);
  flex-direction:column;gap:3px;padding:0;
@@ -57,8 +86,8 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  box-shadow:0 0 14px #41c5fa77,inset 0 0 0 2px #baf5ff30
 }
 #touch33 button.held{transform:scale(.94)}
-/* Landscape play gets a WASD key cluster and a console-style face-button cluster. */
-.console33 #wasd33{display:grid}
+/* Landscape play gets a Genshin-style floating analog joystick and a face-button cluster. */
+.console33 #stick33{display:block}
 .console33 #touch33 [data-bank="main"]{
  grid-template-columns:repeat(5,var(--ts));
  grid-template-areas:"moves . boost . skills" "guard laser strike lift ." ". . fire . lower"
@@ -178,18 +207,18 @@ body.touch33[data-mode=play]:not(.knocked) #touch33{
  }
  .touch33:not(.overview) #menu .intro h1{width:min(35vw,180px);margin:0}
  .touch33:not(.overview) #menu .intro .actions{
-  position:absolute;bottom:0;left:0;transform:none;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))
+  position:absolute;bottom:calc(var(--tu) + var(--tg));left:0;transform:none;width:100%;grid-template-columns:repeat(2,minmax(0,1fr))
  }
  .touch33:not(.overview) #menu .intro .actions button{
   font-size:clamp(13px,3.8vw,22px);padding:0 4%;grid-template-columns:min(8vw,calc(.63 * var(--tu))) 1fr
  }
  .touch33:not(.overview) #menu .intro #hangarSwitch{
-  position:absolute;inset:auto 0 0 auto;transform:none;width:calc((100% - var(--tg))/2);margin:0
+  position:absolute;inset:auto 0 0 0;transform:none;width:100%;margin:0
  }
- .touch33:not(.overview) #menu .picker{left:50%;bottom:calc(var(--rowY) + 3 * var(--tu) + 2 * var(--tg) + 10px)}
+ .touch33:not(.overview) #menu .picker{left:50%;bottom:calc(var(--rowY) + 4 * var(--tu) + 3 * var(--tg) + 10px)}
  .touch33[data-mode=pause] #menu .intro{top:44%;bottom:auto;transform:translate(-50%,-50%)}
  .touch33[data-mode=pause] #menu .intro h2{font-size:11vmin;text-align:center;margin:0 0 22px}
- .touch33[data-mode=pause] #menu .intro .actions{position:static}
+ .touch33[data-mode=pause] #menu .intro .actions{position:static;margin-bottom:0}
 }
 @media(max-width:625px){
  .touch33.overview #menu .picker{bottom:calc(var(--tb) + var(--edge) + 10px)}

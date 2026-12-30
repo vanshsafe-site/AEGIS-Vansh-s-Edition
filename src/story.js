@@ -143,7 +143,8 @@ export function createStoryMode({
   invasion,
   sound,
   notify,
-  menu
+  menu,
+  onCutscene = () => {}
 }) {
   let active = false
   let chapterIdx = -1
@@ -205,6 +206,7 @@ export function createStoryMode({
     hud.hidden = true
     overlay.hidden = false
     overlay.classList.add('visible')
+    onCutscene(true)
     renderLine()
     scheduleNextLine()
   }
@@ -213,6 +215,7 @@ export function createStoryMode({
     clearCutsceneTimer()
     inCutscene = false
     overlay.classList.remove('visible')
+    onCutscene(false)
     setTimeout(() => {
       if (!inCutscene) overlay.hidden = true
     }, 350)
@@ -295,7 +298,7 @@ export function createStoryMode({
     if (inCutscene && (e.code === 'Enter' || e.code === 'Space')) {
       e.preventDefault()
       advanceCutscene()
-    } else if (!inCutscene && e.code === 'KeyK') {
+    } else if (!inCutscene && e.code === 'KeyK' && e.shiftKey) {
       const ch = CHAPTERS[chapterIdx]
       if (ch && ch.mode !== 'invasion') {
         e.preventDefault()
@@ -312,12 +315,14 @@ export function createStoryMode({
   }
 
   function stop() {
+    clearCutsceneTimer()
     active = false
     chapterIdx = -1
     inCutscene = false
     overlay.hidden = true
     overlay.classList.remove('visible')
     hud.hidden = true
+    onCutscene(false)
   }
 
   function update(dt) {

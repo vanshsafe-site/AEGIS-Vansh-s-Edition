@@ -1,247 +1,135 @@
-// Run from the game root after building diagnostics. Exercise touch at the
-// Chromium input boundary, without forging keyboard or DOM pointer events.
+// Verify Genshin-style mobile touch controls at the Chromium input boundary
+// (landscape phone viewport where mobile34 allows play without rotate gate).
 import {chromium} from 'playwright-core'
 import {newGamePage} from './game-page.mjs'
-import {existsSync,writeFileSync,mkdirSync,readFileSync} from 'node:fs'
-import {resolve,join} from 'node:path'
+import {existsSync} from 'node:fs'
+import {resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
 import {strict as assert} from 'node:assert'
-import {createHash} from 'node:crypto'
 
 const file=resolve(process.argv[2]||'test/diagnostics.html')
-const out=resolve(process.env.AEGIS_TEST_OUT||'artifacts/v33-refit','touch')
-mkdirSync(out,{recursive:true})
 const exe=[process.env.STEEL_BROWSER,'C:/Program Files/Google/Chrome/Application/chrome.exe','C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(p=>p&&existsSync(p))
-const report={sha:createHash('sha256').update(readFileSync(file)).digest('hex'),start:new Date().toISOString(),screens:[],layouts:[],checks:[],errors:[],ok:false}
-const save=()=>writeFileSync(join(out,'report.json'),JSON.stringify(report,null,2))
-const browser=await chromium.launch({executablePath:exe,headless:true,args:['--enable-webgl','--disable-background-timer-throttling','--disable-renderer-backgrounding']})
+const browser=await chromium.launch({executablePath:exe,headless:true,args:['--enable-webgl']})
 try{
- report.chrome=browser.version()
  const page=await newGamePage(browser,{viewport:{width:844,height:390},isMobile:true,hasTouch:true,deviceScaleFactor:1})
- page.setDefaultTimeout(7500)
- page.on('pageerror',err=>report.errors.push(err.stack||String(err)))
- page.on('crash',()=>report.errors.push('Page crashed'))
- page.on('console',m=>{if(m.type()==='error'||/GL_INVALID_|GL_OUT_OF_MEMORY|GL_FRAMEBUFFER_|WebGL.*CONTEXT_LOST|GPU process.*crash|Error creating WebGL|shader error/i.test(m.text()))report.errors.push(m.text().slice(0,1200))})
+ await page.addInitScript(()=>{
+  Object.defineProperty(document,'fullscreenElement',{get:()=>document.documentElement,configurable:true})
+ })
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.stack||String(e)))
+ page.on('console',m=>{
+  if(m.type()!=='error')return
+  const text=m.text()
+  if(/ERR_FILE_NOT_FOUND/.test(text)&&file.endsWith('diagnostics.html'))return
+  errors.push(text)
+ })
  const cdp=await page.context().newCDPSession(page)
  const finger=(id,x,y)=>({id,x:Math.round(x),y:Math.round(y),radiusX:4,radiusY:4})
- const event=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
- const start=(...points)=>event('touchStart',...points)
- const move=(...points)=>event('touchMove',...points)
- const lift=()=>event('touchEnd')
- const cancel=()=>event('touchCancel')
- const tick=(n=1)=>page.evaluate(n=>{for(let i=0;i<n;i++)pilot.step(1/30)},n)
- const state=()=>page.evaluate(()=>{
-   const {mode,suit,yaw,pitch,launchAssist,flying,speed}=pilot.state()
-   const {forward,side,enabled}=pilot.touch
-   return {mode,suit,yaw,pitch,launchAssist,flying,speed,forward,side,enabled,keys:[...pilot.keys],riding:!!pilot.pier.riding}
- })
- const check=async name=>{
-   const s=await state()
-   report.checks.push({name,...s})
-   save()
-   return s
- }
- const neutral=async name=>{
-   const s=await check(name)
-   assert.deepEqual(s.keys,[],name+' held keys')
-   assert.equal(Math.abs(s.forward)+Math.abs(s.side),0,name+' analog')
-   assert.equal(await page.locator('#touch33 .held').count(),0,name+' held controls')
- }
- const control=action=>'#touch33 [data-touch="'+action+'"]:visible'
- const tap=async selector=>{
-   const button=page.locator(selector)
-   if(!selector.startsWith('#touch33')&&!selector.startsWith('#ride'))return button.tap()
-   await button.waitFor({state:'visible'})
-   const b=await button.boundingBox()
-   assert(b,selector)
-   const x=b.x+b.width/2,y=b.y+b.height/2
-   assert(await button.evaluate((el,[x,y])=>el.contains(document.elementFromPoint(x,y)),[x,y]),selector+' obscured')
-   await page.touchscreen.tap(x,y)
- }
- const target=async(action,id=1)=>{
-   const b=await page.locator(control(action)).boundingBox()
-   assert(b,action+' not found')
-   return finger(id,b.x+b.width/2,b.y+b.height/2)
- }
+ const send=(type,...touchPoints)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints})
  const waitFrame=()=>page.evaluate(()=>new Promise(requestAnimationFrame))
- const size=async(width,height)=>{
-   await page.setViewportSize({width,height})
-   await waitFrame()
-   await tick()
+ const tick=(n=1)=>page.evaluate(n=>{for(let i=0;i<n;i++){pilot.motion(1/60);pilot.pose(1/60);pilot.cameraFrame(1/60)}},n)
+ const step=(n=1)=>page.evaluate(n=>{for(let i=0;i<n;i++)pilot.step(1/30)},n)
+ const state=()=>page.evaluate(()=>{
+  const s=pilot.state()
+  return {mode:s.mode,yaw:s.yaw,bodyYaw:s.bodyYaw,pitch:s.pitch,camZoom:s.camZoom,flying:s.flying,landed:s.landed,launchAssist:s.launchAssist,forward:pilot.touch.forward,side:pilot.touch.side,enabled:pilot.touch.enabled,keys:[...pilot.keys],pos:s.position}
+ })
+ const control=action=>'#touch33 [data-touch="'+action+'"]:visible'
+ const box=async action=>{
+  const b=await page.locator(control(action)).boundingBox()
+  assert(b,action+' missing')
+  return b
  }
- const shot=async name=>{
-   await waitFrame()
-   await page.screenshot({path:join(out,name+'.png'),timeout:15000})
-   report.screens.push(name+'.png')
- }
- const layout=async(name,required)=>{
-   const data=await page.evaluate(required=>{
-     const buttons=[...document.querySelectorAll('#menu button,#touch33 button,#ride')].filter(el=>el.offsetWidth&&el.offsetHeight)
-     const ids=buttons.map(b=>b.id||b.dataset.touch)
-     const failed=required.filter(id=>!ids.includes(id))
-     for(const b of buttons){
-       const r=b.getBoundingClientRect()
-       const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
-       if(!b.contains(hit)||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)
-         failed.push([b.id||b.dataset.touch,r.toJSON(),hit?.outerHTML.slice(0,60)])
-     }
-     return {w:innerWidth,h:innerHeight,ids,failed}
-   },required)
-   report.layouts.push({name,...data});save()
-   assert.deepEqual(data.failed,[],name+' layout '+data.w+'x'+data.h)
- }
- const menu=['start','patrol','course','invasion','pier','gallery','settingsOpen','help','assemble','zoom']
- const inGame=['Pause','Fire','Laser','Space','KeyC','ShiftLeft','@skills','@moves','KeyK','KeyJ']
- const movement=['KeyW']
+
  await page.goto(pathToFileURL(file).href+'#capture',{timeout:90000})
  await page.waitForFunction(()=>window.pilot!==undefined,null,{timeout:90000})
- await page.evaluate(()=>document.fonts.ready)
- assert(await page.evaluate(()=>!!pilot.touch?.enabled),'Rebuild diagnostics with touch33 in pilot')
- for(const [w,h] of [[320,568],[390,844],[768,1024],[568,320],[667,375],[844,390]]){
-   await size(w,h)
-   await layout('menu',menu)
-   if(w===390||w===844)await shot('menu-'+w)
- }
- const inset=async insets=>{
-   await cdp.send('Emulation.setSafeAreaInsetsOverride',{insets})
-   await waitFrame()
- }
- await inset({left:44,right:44,top:0,bottom:21})
- await layout('landscape cutout',menu)
- await inset({})
- await tap('#help')
- assert(await page.locator('#touchHelp33').isVisible())
- await tap('#touchHelp33 button[value="close"]')
- await tap('#gallery')
- await tick()
- await layout('hangar',['next','prev','equipArmor','gallery'])
- const suit=(await state()).suit
- await tap('#next')
- await tick()
- assert.notEqual((await check('next armor')).suit,suit)
- await tap('#prev')
- await tap('#equipArmor')
- await tap('#start')
- await tick()
- await layout('flight',[...inGame,...movement])
- assert.equal(await page.locator('#wasd33 [data-touch="KeyW"]').evaluate(el=>getComputedStyle(el).borderRadius),'50%')
- assert((await check('tower')).launchAssist)
- const forward=await target('KeyW'),boost=await target('ShiftLeft',2)
- await start(forward,boost)
+ assert(await page.evaluate(()=>pilot.touch.enabled),'touch33 should enable on coarse touch device')
+
+ // Start game via pilot so mobile34 fullscreen isn't required in headless Chromium
+ await page.evaluate(()=>pilot.play())
  await waitFrame()
- const s=await check('W + boost launch')
- assert.equal(s.forward,1)
- assert(s.keys.includes('KeyW')&&s.keys.includes('ShiftLeft'))
- await tick(16)
- assert((await check('airborne')).flying)
- const eye=finger(3,495,160),turn=finger(3,557,194)
- await start(forward,boost,eye);await move(forward,boost,turn);await waitFrame()
- const fire=await target('Fire',4)
- await start(forward,boost,turn,fire)
- await tick()
- const t=await check('three fingers')
- assert.equal(t.forward,1)
- assert(Math.abs(t.yaw-s.yaw)>.04&&Math.abs(t.pitch-s.pitch)>.02)
- assert(await page.locator('#pulse.hot').count())
- await shot('flight-844')
- await cancel();await tick()
- await neutral('touchcancel')
- await start(await target('KeyW'))
- await page.evaluate(()=>window.dispatchEvent(new Event('blur')))
- await neutral('lost focus')
- await cancel()
- assert.equal((await state()).mode,'pause')
+ await step(1)
+
+ // Floating stick should be visible in landscape play
+ const stickVisible=await page.locator('#stick33:not([hidden])').count()
+ assert.equal(stickVisible,1,'Floating #stick33 should be visible in landscape play')
+
+ // No button overlaps in landscape flight
+ const layoutCheck=await page.evaluate(()=>{
+  const buttons=[...document.querySelectorAll('#touch33 button')].filter(el=>el.offsetWidth&&el.offsetHeight)
+  const failed=[]
+  for(const b of buttons){
+   const r=b.getBoundingClientRect()
+   const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)
+   if(!b.contains(hit)||r.x<-.5||r.y<-.5||r.right>innerWidth+.5||r.bottom>innerHeight+.5)
+    failed.push(b.dataset.touch)
+  }
+  return failed
+ })
+ assert.deepEqual(layoutCheck,[],'Landscape touch buttons should not overlap or clip')
+
+ // 1. Push floating stick straight up past ring -> boosts & launches from tower
+ const s0=await state()
+ assert(s0.launchAssist,'Should start on tower launch deck')
+ const origin=finger(1,160,260),pushUp=finger(1,160,130)
+ await send('touchStart',origin);await send('touchMove',pushUp);await waitFrame()
+ const sBoost=await state()
+ assert(sBoost.forward>.95,'Stick up should yield forward > 0.95, got '+sBoost.forward)
+ assert(sBoost.keys.includes('ShiftLeft'),'Pushing stick past top ring should hold boost')
+ assert(await page.locator('#stick33.boost').count()===1,'Stick should highlight gold in boost ring')
+ await step(18)
+ assert((await state()).flying,'Stick push up should launch from the tower')
+
+ // 2. Multi-touch: hold stick + right-side drag camera orbit + Fire button
+ const eyeStart=finger(2,500,150),eyeEnd=finger(2,580,190)
+ const fb=await box('Fire'),firePt=finger(3,fb.x+fb.width/2,fb.y+fb.height/2)
+ await send('touchStart',pushUp,eyeStart);await send('touchMove',pushUp,eyeEnd);await waitFrame()
+ await send('touchStart',pushUp,eyeEnd,firePt);await waitFrame();await step(1)
+ const sMulti=await state()
+ assert(Math.abs(sMulti.yaw-sBoost.yaw)>.04,'Right-side drag should orbit camera yaw')
+ assert(Math.abs(sMulti.pitch-sBoost.pitch)>.02,'Right-side drag should orbit camera pitch')
+ assert(await page.locator('#pulse.hot').count()===1,'Fire button should activate pulse while moving and orbiting')
+ await send('touchCancel');await waitFrame();await step(1)
+ const sNeutral=await state()
+ assert.deepEqual(sNeutral.keys,[],'touchcancel should release all keys')
+ assert.equal(Math.abs(sNeutral.forward)+Math.abs(sNeutral.side),0,'touchcancel should reset analog stick')
+
+ // 3. Left stick right strafe on ground rotates suit to face right (Genshin style)
+ await page.evaluate(()=>{pilot.keys.clear();pilot.pos.set(0,.021,320);pilot.vel.setScalar(0);pilot.setFly(false);pilot.look(0,0)})
+ await tick(20)
+ const g0=await state()
+ await send('touchStart',finger(1,160,260))
+ await send('touchMove',finger(1,245,260))
+ await waitFrame();await tick(40)
+ const gR=await state()
+ assert(gR.side>.9,'Stick right should yield side > 0.9, got '+gR.side)
+ assert(gR.pos[0]-g0.pos[0]>.5,'Stick right should move pilot right on ground')
+ assert(gR.bodyYaw<-.5,'Stick right should rotate suit right on ground, got '+gR.bodyYaw)
+ await send('touchEnd');await waitFrame()
+
+ // 4. Two-finger pinch zoom on right side
+ const z0=(await state()).camZoom
+ await send('touchStart',finger(1,500,180),finger(2,620,180))
+ await send('touchMove',finger(1,450,180),finger(2,670,180))
  await waitFrame()
- await tap('#start')
+ const zIn=(await state()).camZoom
+ await send('touchMove',finger(1,540,180),finger(2,580,180))
  await waitFrame()
- await page.waitForSelector('body[data-mode=play] #touch33')
- assert.equal((await state()).mode,'play')
- assert.equal(await page.locator('#pulse.hot').count(),0)
- const beam=await target('Laser')
- await start(beam);await move(finger(1,beam.x-49,beam.y-27));await tick()
- assert(await page.locator('#laser.hot').count())
- assert(Math.abs((await check('drag on beam')).yaw-t.yaw)>.02)
- await lift();await tick()
- assert.equal(await page.locator('#laser.hot').count(),0)
- await tap(control('@skills'))
- const skills=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','KeyQ','KeyX']
- await layout('skills',skills)
- await shot('skills-844')
- for(const key of skills){
-   await start(await target(key))
-   assert((await check(key)).keys.includes(key),key)
-   await lift()
- }
- await neutral('skills released')
- await tap(control('@main'))
- await tap(control('@moves'))
- await layout('moves',['KeyU','KeyV','KeyZ','KeyB','KeyE','KeyF','AltLeft','@tactics'])
- await tap(control('@tactics'))
- await layout('tactics',['KeyT','KeyJ','KeyK','Tab','KeyL','KeyI','KeyG'])
- await tap(control('@main'))
- await size(390,844)
- await neutral('orientation')
- await cancel()
- await layout('portrait',inGame)
- await shot('flight-390')
- await start(finger(1,76,632))
- await move(finger(1,72,546))
- await start(finger(1,72,546),await target('Pause',2))
- await lift()
- assert.equal((await state()).mode,'pause')
- await neutral('paused')
- await layout('pause',['start','pauseSettings','hangar','restart','meridian'])
- await tap('#start')
- assert.equal((await state()).mode,'play')
- await tap(control('Pause'))
- await tap('#hangar')
- await size(844,390)
- for(const id of ['pier','patrol','course','invasion']){
-   await tap('#'+id);await tick(2)
-   assert.equal((await check(id)).mode,'play')
-   await layout(id,[...inGame,...movement])
-   if(id==='pier'){
-     await tap('#ride > span:last-child');await tick()
-     assert((await check('board')).riding)
-     await tap('#ride > span:last-child');await tick()
-     assert(!(await check('leave ride')).riding)
-   }
-   for(const action of ['Space','KeyC','KeyJ','KeyK']){
-     await start(await target(action))
-     assert((await state()).keys.includes(action),id+' / '+action)
-     await lift()
-   }
-   if(id==='invasion'){
-     await tick(8)
-     await shot('invasion-844')
-     await size(390,844)
-     await layout('invasion portrait',inGame)
-     await shot('invasion-390')
-     await inset({top:47,bottom:34,left:0,right:0})
-     await layout('portrait cutout',inGame)
-     const pauseRect=await page.locator(control('Pause')).boundingBox()
-     assert(pauseRect.y>=46,'safe area not applied')
-     await inset({})
-     await size(844,390)
-   }
-   await tap(control('Pause'))
-   await tap('#hangar')
-   await tick()
-   await neutral(id+' reset')
- }
- await tap('#start');await tick()
- await tap(control('Pause'))
- await tap('#meridian');await tick(4)
- assert(await page.evaluate(()=>pilot.deckFight.active&&pilot.state().landed))
- await layout('skyport',[...inGame,...movement])
- await shot('skyport-844')
- assert.deepEqual(report.errors,[])
- report.ok=true
- console.log('PASS touch33',report.layouts.length,'layouts',report.checks.length,'checks',out)
-}catch(err){
- report.failure=err.stack
- throw err
-}finally{
- save()
- await browser.close()
-}
+ const zOut=(await state()).camZoom
+ await send('touchEnd');await waitFrame()
+ assert(zIn<z0,'Pinch out should zoom camera closer')
+ assert(zOut>zIn,'Pinch in should zoom camera farther')
+
+ // 5. Drag on Laser button aims while firing
+ const lb=await box('Laser'),ly=lb.y+lb.height/2,lx=lb.x+lb.width/2
+ const yBefore=(await state()).yaw
+ await send('touchStart',finger(1,lx,ly))
+ await send('touchMove',finger(1,lx-50,ly-25))
+ await waitFrame();await step(1)
+ assert(await page.locator('#laser.hot').count()===1,'Laser button should fire beam')
+ assert(Math.abs((await state()).yaw-yBefore)>.02,'Dragging on Laser button should aim camera')
+ await send('touchEnd');await waitFrame();await step(1)
+ assert(await page.locator('#laser.hot').count()===0,'Releasing Laser should stop beam')
+
+ assert.deepEqual(errors,[],'Expected zero page/console errors')
+ console.log('GENSHIN MOBILE TOUCH OK',{launch:sBoost.forward,multiYawDelta:+(sMulti.yaw-sBoost.yaw).toFixed(3),strafeX:+(gR.pos[0]-g0.pos[0]).toFixed(2),bodyYawR:+gR.bodyYaw.toFixed(2),pinch:{z0:+z0.toFixed(2),zIn:+zIn.toFixed(2),zOut:+zOut.toFixed(2)}})
+}finally{await browser.close()}

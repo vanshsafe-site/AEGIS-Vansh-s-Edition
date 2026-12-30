@@ -71,7 +71,9 @@ Open the [home page](http://127.0.0.1:4173/), [game](http://127.0.0.1:4173/play)
 
 | Input | Action |
 |---|---|
-| **W** | Move forward; steer with the mouse or arrow keys |
+| **W A S D** | Camera-relative movement; character faces travel direction |
+| **Mouse** / **Arrow keys** | Orbit camera 360° with soft lateral follow |
+| **Scroll** / **Pinch** | Zoom camera in or out |
 | **Space** / **C** | Lift off and climb / descend and land |
 | **Shift** / **F** | Boost / toggle flight |
 | **LMB** / **M** · **RMB** / **N** | Pulse / beam |
@@ -79,7 +81,7 @@ Open the [home page](http://127.0.0.1:4173/), [game](http://127.0.0.1:4173/play)
 | **7** / **G** / **Home** | Meridian / Northstar Pier / tower |
 | **H** | Open the manual, including Credits under System |
 
-During play, **Shift+M** toggles sound and **Shift+N** switches daylight/sunset; outside play, **M** and **N** keep those menu shortcuts. Touch controls appear on supported phones. Use the left thumb to move and swipe on the right to steer.
+During play, **Shift+M** toggles sound and **Shift+N** switches daylight/sunset; outside play, **M** and **N** keep those menu shortcuts. Touch controls appear on supported phones: drag the left floating joystick for 360° camera-relative movement (push past the top ring to boost/launch), swipe on the right to orbit the camera, and pinch on the right to zoom.
 
 ## Build with an agent
 

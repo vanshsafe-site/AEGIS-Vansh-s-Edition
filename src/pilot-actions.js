@@ -377,5 +377,6 @@ export function pilotActions({scene,camera,fx,land,trace,sound,notify,alarm,city
    get canFire(){return hp>0&&['idle','pulse','beam','launch'].includes(action)},
    get rangedFire(){return action==='beam'||moveSkills.includes(action)},
    get busy(){return !free()||carrying||action==='block'},get holding(){return carrying},
+   get focused(){return focused},
    stats:()=>({action,phase,hp,cd:{...cd},focused,commands,carrying,launched,kneeDrive,airHits,airWind,airDrive,airReturn,...effects.stats(),patrol:incidents.stats()})}
 }

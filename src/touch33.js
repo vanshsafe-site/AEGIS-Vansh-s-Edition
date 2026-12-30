@@ -1,5 +1,6 @@
-// Touch uses the normal game actions. Only movement & camera are analog.
-// Each pointer owns a set of keys so the boost button and stick can overlap.
+// Touch uses the normal game actions. Movement uses a Genshin-style floating
+// analog joystick (push past the top ring to boost/launch), right-side drag
+// orbits the camera freely, and two fingers on the right pinch to zoom.
 const glyphs={
  Pause:'M8 5v14M16 5v14',Lift:'M5 11l7-7 7 7M5 19l7-7 7 7',
  Lower:'M5 5l7 7 7-7M5 13l7 7 7-7',Boost:'M3 19 12 3l9 16-9-5zm9-16v11',
@@ -44,10 +45,7 @@ function interface33(){
  const panel=document.createElement('section')
  panel.id='touch33'
  panel.setAttribute('aria-label','Touch controls')
- panel.innerHTML='<div id="wasd33" role="group" aria-label="Movement keys">'+
-   [['KeyW','Move forward']]
-    .map(([code,label])=>'<button type="button" data-touch="'+code+'" aria-label="'+label+' ('+code.slice(-1)+')"><span>'+code.slice(-1)+'</span></button>').join('')+
-   '</div>'+button(['Pause','Pause'])+
+ panel.innerHTML='<div id="stick33" role="img" aria-label="Movement stick" hidden><i></i><span>Move</span></div>'+button(['Pause','Pause'])+
    Object.entries(banks).map(([name,list])=>'<div data-bank="'+name+'">'+list.map(button).join('')+'</div>').join('')
  document.body.append(panel)
  return panel
@@ -59,8 +57,8 @@ function touchHelp(enabled){
  dialog.setAttribute('aria-labelledby','touchTitle33')
  dialog.innerHTML='<form method="dialog"><button aria-label="Close" value="close"><svg><use href="#i-x"/></svg></button>'+
    '<h2 id="touchTitle33">Touch controls</h2>'+
-   '<p><b>Move</b> Hold the on-screen W key to move forward. Hold W and Boost to launch from the tower.</p>'+
-   '<p><b>Aim</b> Swipe on the right, or drag directly on an attack while firing. Hold Lift to take off. Hold Lower to land.</p>'+
+   '<p><b>Move</b> Drag anywhere on the left for 360° camera-relative movement. Push straight up past the ring and hold to boost or launch from the tower.</p>'+
+   '<p><b>Camera</b> Swipe anywhere on the right to orbit freely, or drag directly on an attack button while firing. Pinch with two fingers on the right to zoom.</p>'+
    '<p><b>Skills</b> Tap for eight powers. Keep Flame or Tether pressed. Back returns to your primary attacks.</p>'+
    '<p><b>Moves</b> Steer sideways and tap Flip for a barrel roll. Tap Loop with enough altitude. Open Tactics for focus, dodges, grabs and travel.</p>'+
    '<p><b>Meridian</b> Open Pause and tap Meridian to visit the skyport. Defend the flight deck or fly back to the city.</p>'+
@@ -79,15 +77,24 @@ function touchHelp(enabled){
  dialog.addEventListener('close',()=>{if(dialog.returnValue==='manual')help.click()})
 }
 
-export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
- const body=document.body, panel=interface33()
- const pointers=new Map(),held=new Map(),hardware=new Set()
+export function touch33({canvas,mode,aim,zoom=()=>{},shoot,pause,riding,dead,options}){
+ const body=document.body, panel=interface33(), stick=panel.querySelector('#stick33')
+ const knob=stick.firstElementChild, label=stick.lastElementChild
+ const pointers=new Map(),held=new Map(),hardware=new Set(),camPointers=[]
  const landscape=matchMedia('(orientation: landscape)')
- let enabled=false,clearing=false
+ let side=0,forward=0,enabled=false,clearing=false,stickPointer=null,pinchDist=0
  function syncConsole(){
    const consoleMode=enabled&&landscape.matches
    body.classList.toggle('console33',consoleMode)
-   if((!consoleMode||mode()!=='play'||riding()||dead())&&pointers.size&&!clearing)clear()
+   const visible=consoleMode&&mode()==='play'&&!riding()&&!dead()
+   if(!visible&&(pointers.size||stickPointer)&&!clearing){clear();return}
+   if(!stickPointer){
+     stick.hidden=!visible
+     stick.classList.remove('active','boost')
+     stick.style.removeProperty('left');stick.style.removeProperty('top')
+     knob.style.removeProperty('transform')
+     if(label.textContent!=='Move')label.textContent='Move'
+   }
  }
  function enable(value){
    if(enabled===value)return
@@ -120,11 +127,11 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    }
  }
  bank('main')
- function send(code,on){
-   if(code==='Fire'||code==='Laser')shoot(code==='Fire'?0:2,on)
+ function send(code,on,cancel=false){
+   if(code==='Fire'||code==='Laser')shoot(code==='Fire'?0:2,on,cancel)
    else if(!hardware.has(code))window.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{code,bubbles:true,cancelable:true}))
  }
- function key(p,code,on){
+ function key(p,code,on,cancel=false){
    if(p.codes.has(code)===on)return
    const count=held.get(code)||0
    if(on){
@@ -133,21 +140,52 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    }else{
      p.codes.delete(code)
      if(count>1)held.set(code,count-1)
-     else{held.delete(code);send(code,false)}
+     else{held.delete(code);send(code,false,cancel)}
    }
  }
- function release(id){
+ function moveStick(p,dx,dy){
+   const d=Math.hypot(dx,dy),r=p.radius||54
+   const reach=Math.min(1,d/r),deadzone=.12
+   const mag=reach<=deadzone?0:(reach-deadzone)/(1-deadzone)
+   side=d>.001?(dx/d)*mag:0
+   forward=d>.001?(-dy/d)*mag:0
+   const k=d>.001?Math.min(d,r)/d:0
+   knob.style.transform='translate('+(dx*k).toFixed(1)+'px,'+(dy*k).toFixed(1)+'px)'
+   for(const [code,value] of [['KeyA',-side],['KeyD',side],['KeyW',forward],['KeyS',-forward]]){
+     key(p,code,value>(p.codes.has(code)?.15:.28))
+   }
+   const boost=forward>.65&&d>r*(p.codes.has('ShiftLeft')?1:1.27)
+   stick.classList.toggle('boost',boost)
+   const text=boost?'Boost':'Move'
+   if(label.textContent!==text)label.textContent=text
+   key(p,'ShiftLeft',boost)
+ }
+ function removeCamPointer(p){
+   const i=camPointers.indexOf(p)
+   if(i>=0)camPointers.splice(i,1)
+   if(camPointers.length<2)pinchDist=0
+ }
+ function release(id,cancel=false){
    const p=pointers.get(id)
    if(!p)return
    pointers.delete(id)
-   for(const code of p.codes)key(p,code,false)
+   removeCamPointer(p)
+   if(p===stickPointer){
+     stickPointer=null;side=forward=0
+     stick.classList.remove('active','boost')
+     stick.style.removeProperty('left');stick.style.removeProperty('top')
+     knob.style.removeProperty('transform')
+     if(label.textContent!=='Move')label.textContent='Move'
+   }
+   for(const code of p.codes)key(p,code,false,cancel)
    if(p.button&&![...pointers.values()].some(other=>other.button===p.button))p.button.classList.remove('held')
    syncConsole()
  }
  function clear(){
    if(clearing)return
    clearing=true
-   for(const id of pointers.keys())release(id)
+   for(const id of [...pointers.keys()])release(id,true)
+   camPointers.length=0;pinchDist=0
    bank('main')
    clearing=false
    syncConsole()
@@ -161,6 +199,7 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
    if(!phone())return
    enable(true)
    if(mode()!=='play'||dead())return
+   if(body.classList.contains('story-cutscene'))return
    const target=e.target
    const button=target.closest('#touch33 button')
    const ride=target.closest('#ride')
@@ -175,27 +214,53 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
      send(code,true);send(code,false)
      return
    }
-   if(!button&&e.clientX<innerWidth*.5)return
-   const p={x:e.clientX,y:e.clientY,button,codes:new Set()}
+   const p={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,button,codes:new Set()}
    pointers.set(e.pointerId,p)
-   node.setPointerCapture(e.pointerId)
+   try{node.setPointerCapture(e.pointerId)}catch{}
    if(action){
      button.classList.add('held')
      key(p,action,true)
+   }else if(!riding()&&p.x<innerWidth*.5&&!stickPointer){
+     stickPointer=p
+     stick.hidden=false
+     stick.classList.add('active')
+     const r=Math.max(44,stick.offsetWidth*.5||56)
+     const rect=panel.getBoundingClientRect()
+     const cx=Math.min(Math.max(p.x-rect.left,r+8),Math.max(r+8,rect.width*.5-r*.35))
+     const cy=Math.min(Math.max(p.y-rect.top,r+48),Math.max(r+48,rect.height-r-8))
+     stick.style.left=cx+'px';stick.style.top=cy+'px'
+     p.ox=rect.left+cx;p.oy=rect.top+cy;p.radius=r
+     moveStick(p,p.x-p.ox,p.y-p.oy)
+   }else{
+     camPointers.push(p)
+     if(camPointers.length===2){
+       pinchDist=Math.hypot(camPointers[0].x-camPointers[1].x,camPointers[0].y-camPointers[1].y)
+     }
    }
  }
  function move(e){
    const p=pointers.get(e.pointerId)
    if(!p)return
    if(mode()!=='play'||dead()){clear();return}
+   if(p===stickPointer){
+     p.x=e.clientX;p.y=e.clientY
+     moveStick(p,p.x-p.ox,p.y-p.oy)
+     return
+   }
    const dx=e.clientX-p.x,dy=e.clientY-p.y
    p.x=e.clientX;p.y=e.clientY
+   if(camPointers.length===2&&camPointers.includes(p)){
+     const d=Math.hypot(camPointers[0].x-camPointers[1].x,camPointers[0].y-camPointers[1].y)
+     if(pinchDist>10)zoom((pinchDist-d)*.018)
+     pinchDist=d
+     return
+   }
    const opts=options(),scale=Math.min(3.9,2200/innerWidth)*(opts.sensitivity||1)
    aim(dx*scale,dy*scale*(opts.invertY?-1:1))
  }
  window.addEventListener('pointerdown',down,{capture:true,passive:false})
  window.addEventListener('pointermove',move,true)
- for(const name of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(name,e=>release(e.pointerId),true)
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(name,e=>release(e.pointerId,name!=='pointerup'),true)
  window.addEventListener('keydown',e=>{if(e.isTrusted)hardware.add(e.code)},true)
  window.addEventListener('keyup',e=>{if(e.isTrusted)hardware.delete(e.code)},true)
  window.addEventListener('resize',()=>{clear();syncConsole()})
@@ -208,9 +273,5 @@ export function touch33({canvas,mode,aim,shoot,pause,riding,dead,options}){
  for(const type of ['mousemove','mousedown','mouseup']){
    window.addEventListener(type,e=>{if(enabled&&e.sourceCapabilities?.firesTouchEvents&&mode()==='play')e.stopImmediatePropagation()},true)
  }
- return {
-   get side(){return Number(held.has('KeyD'))-Number(held.has('KeyA'))},
-   get forward(){return Number(held.has('KeyW'))-Number(held.has('KeyS'))},
-   get enabled(){return enabled},down:code=>held.has(code),clear
- }
+ return {get side(){return side},get forward(){return forward},get enabled(){return enabled},down:code=>held.has(code),clear}
 }
